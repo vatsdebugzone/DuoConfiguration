@@ -1,0 +1,15 @@
+﻿{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "Duo": {
+    "ClientId": "DIXXXXXXXXXXXXXXXXXX",
+    "ClientSecret": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "ApiHost": "api-xxxxxxxx.duosecurity.com",
+    "RedirectUri": "http://localhost:5000/api/auth/callback"
+  }
+}

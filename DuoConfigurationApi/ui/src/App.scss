@@ -1,0 +1,32 @@
+.app-shell {
+  @apply min-h-screen flex items-center justify-center px-4 py-10 bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900;
+}
+
+.login-card {
+  @apply w-full max-w-lg bg-white/85 border border-slate-200 rounded-3xl shadow-[0_35px_80px_-30px_rgba(15,23,42,0.6)] p-8 backdrop-blur-xl;
+}
+
+.login-card h1 {
+  @apply text-3xl font-extrabold text-slate-900 mb-6 text-center tracking-tight;
+}
+
+.login-card .description {
+  @apply text-sm text-slate-500 text-center mb-4;
+}
+
+.login-card input,
+.login-card button {
+  @apply transition duration-200 ease-in-out;
+}
+
+.login-card input:focus {
+  @apply outline-none ring-2 ring-indigo-300 border-indigo-500;
+}
+
+.login-card .alert {
+  @apply mt-5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700;
+}
+
+.login-card .alert p {
+  @apply font-semibold mb-1;
+}

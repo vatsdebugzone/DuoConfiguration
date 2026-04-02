@@ -1,0 +1,87 @@
+﻿using System;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using DuoUniversal;
+using DuoConfigurationApi.Models;
+
+namespace DuoConfigurationApi.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AuthController : ControllerBase
+    {
+        private readonly DuoSettings _duoSettings;
+
+        public AuthController(IOptions<DuoSettings> duoSettings)
+        {
+            _duoSettings = duoSettings.Value;
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            // Validate user credentials (dummy verification)
+            if (request.Username != "admin" || request.Password != "password")
+            {
+                return Unauthorized("Invalid credentials.");
+            }
+
+            try
+            {
+                var duoClient = new Client(_duoSettings.ClientId, _duoSettings.ClientSecret, _duoSettings.ApiHost, _duoSettings.RedirectUri);
+                // Ping Duo
+                await duoClient.HealthCheck();
+                
+                // Generate state
+                string state = duoClient.GenerateState();
+                
+                // Create auth URL
+                string authUrl = duoClient.CreateAuthUrl(request.Username, state);
+
+                return Ok(new
+                {
+                    message = "Primary authentication successful. Complete Duo MFA.",
+                    authUrl = authUrl,
+                    state = state
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Duo initialization failed: {ex.Message}");
+            }
+        }
+
+        [HttpPost("callback")]
+        public async Task<IActionResult> DuoCallback([FromBody] DuoCallbackRequest request)
+        {
+            try
+            {
+                var duoClient = new Client(_duoSettings.ClientId, _duoSettings.ClientSecret, _duoSettings.ApiHost, _duoSettings.RedirectUri);
+                
+                // Validate the code and state with Duo API
+                var token = await duoClient.ExchangeAuthorizationCodeFor2FAResult(request.DuoCode, request.Username);
+                
+                if (token != null)
+                {
+                    // Successful 2FA, generate internal App JWT (dummy here)
+                    return Ok(new
+                    {
+                        message = "MFA Successful. User fully authenticated.",
+                        token = "mock_jwt_token_12345"
+                    });
+                }
+
+                return Unauthorized("MFA validation failed.");
+            }
+            catch (DuoException ex)
+            {
+                return StatusCode(500, $"Duo validation failed: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal error: {ex.Message}");
+            }
+        }
+    }
+}
